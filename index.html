@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AllCourt365 - Tênis 365 Dias por Ano</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <h1>AllCourt<span class="highlight">365</span></h1>
+                <p class="tagline">Tênis 365 dias por ano</p>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-toggle" id="nav-toggle">☰</button>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="#welcome" class="nav-link">Início</a></li>
+                    <li><a href="#news" class="nav-link">Notícias</a></li>
+                    <li><a href="#about" class="nav-link">Sobre</a></li>
+                    <li><a href="#clubs" class="nav-link">Seu Clube</a></li>
+                    <li><a href="#contact" class="nav-link">Contato</a></li>
+                    <li><a href="admin.html" class="nav-link admin-link">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="welcome" class="welcome-section">
+        <div class="welcome-overlay">
+            <div class="container">
+                <div class="welcome-content">
+                    <h2 class="animate-fade-in">Bem-vindo ao AllCourt365</h2>
+                    <p class="subtitle animate-fade-in-delay">O tênis é mais do que um esporte – é uma paixão que vive 365 dias por ano.</p>
+                    <p class="description animate-fade-in-delay-2">Conectamos jogadores, clubes e fãs em uma comunidade apaixonada pelo tênis. Acompanhe as últimas notícias, encontre seu clube e faça parte dessa jornada.</p>
+                    <a href="#news" class="btn-primary animate-fade-in-delay-3">Explorar Notícias</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="news" class="news-section">
+        <div class="container">
+            <h2 class="section-title section-title-decorated">Notícias do Mundo do Tênis</h2>
+            <p class="section-subtitle">Fique por dentro de tudo que acontece no circuito profissional e local</p>
+            
+            <div class="news-grid">
+                <div class="news-card" id="manual-news-card">
+                    <div class="news-card-header">
+                        <h3>📰 Notícias AllCourt365</h3>
+                    </div>
+                    <div class="news-card-body" id="manual-news-content">
+                        <p class="loading">Carregando notícias...</p>
+                    </div>
+                </div>
+
+                <div class="news-card" id="atp-news-card">
+                    <div class="news-card-header">
+                        <h3>Tênis Mundial</h3>
+                    </div>
+                    <div class="news-card-body" id="atp-news-content">
+                        <p class="loading">Carregando notícias internacionais...</p>
+                    </div>
+                </div>
+
+                <div class="news-card" id="wta-news-card">
+                    <div class="news-card-header">
+                        <h3>Tennis Majors</h3>
+                    </div>
+                    <div class="news-card-body" id="wta-news-content">
+                        <p class="loading">Carregando notícias dos Majors...</p>
+                    </div>
+                </div>
+
+                <div class="news-card" id="cbt-news-card">
+                    <div class="news-card-header">
+                        <h3>🇧🇷 Tênis Brasil</h3>
+                    </div>
+                    <div class="news-card-body" id="cbt-news-content">
+                        <p class="loading">Carregando notícias do Brasil...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <h2 class="section-title section-title-decorated">Sobre o AllCourt365</h2>
+                <div class="about-text">
+                    <p>O <strong>AllCourt365</strong> nasceu da paixão pelo tênis e da vontade de criar uma comunidade vibrante e conectada.</p>
+                    <p>Nossa missão é ser a plataforma definitiva para amantes do tênis, oferecendo:</p>
+                    <ul class="about-list">
+                        <li>✓ Cobertura completa dos principais torneios profissionais (ATP, WTA)</li>
+                        <li>✓ Notícias locais e nacionais sobre tênis brasileiro</li>
+                        <li>✓ Conexão entre clubes e jogadores da sua região</li>
+                        <li>✓ Espaço para divulgação de eventos e competições locais</li>
+                        <li>✓ Comunidade engajada e apaixonada pelo esporte</li>
+                    </ul>
+                    <p>Porque o tênis não para – e nós também não. <strong>365 dias por ano.</strong></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="clubs" class="clubs-section">
+        <div class="container">
+            <h2 class="section-title section-title-decorated">Seu Clube</h2>
+            <p class="section-subtitle">Encontre clubes de tênis da sua região participantes do AllCourt365</p>
+            
+            <div id="clubs-grid" class="clubs-grid">
+                <p class="loading">Carregando clubes...</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title section-title-decorated">Entre em Contato</h2>
+            <p class="section-subtitle">Tem dúvidas, sugestões ou quer cadastrar seu clube? Fale conosco!</p>
+            
+            <form id="contact-form" class="contact-form">
+                <div class="form-group">
+                    <label for="name">Nome Completo</label>
+                    <input type="text" id="name" name="name" required placeholder="Digite seu nome">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required placeholder="seu@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Assunto</label>
+                    <input type="text" id="subject" name="subject" required placeholder="Assunto da mensagem">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Mensagem</label>
+                    <textarea id="message" name="message" rows="6" required placeholder="Digite sua mensagem aqui..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-primary">Enviar Mensagem</button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="logo">
+                        <h3>AllCourt<span class="highlight">365</span></h3>
+                        <p class="tagline">Tênis 365 dias por ano</p>
+                    </div>
+                    <p>Conectando a comunidade do tênis todos os dias do ano.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="#welcome">Início</a></li>
+                        <li><a href="#news">Notícias</a></li>
+                        <li><a href="#about">Sobre</a></li>
+                        <li><a href="#clubs">Clubes</a></li>
+                        <li><a href="#contact">Contato</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <p>Email: <a href="mailto:contato.allcourt@gmail.com">contato.allcourt@gmail.com</a></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 AllCourt365. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 🔧 Ordem correta de scripts para funcionamento Firebase -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="firestore-functions.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Ignora arquivos temporários e de servidor local
+*.log
+*.tmp
+*.bak
+*.lock
+*.db
+.DS_Store
+Thumbs.db
+
+# Ignora pastas do XAMPP e cache
+xampp/
+tmp/
+cache/
+logs/
+__pycache__/
+node_modules/
+.env
+
+# Ignora arquivos de backup do Windows
+desktop.ini

@@ -1,0 +1,752 @@
+﻿
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TC22A - Galeria 1º Semestre</title>
+  <link rel="icon" href="logo1.png" />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<!-- Fundo dinâmico -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+
+    <style>
+
+      /* ======= Fundo com reflexo de luz de quadra ======= */
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 400px at 50% 0%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 50%) /* reflexo topo */,
+        radial-gradient(900px 300px at 50% 100%, rgba(0,80,160,.15) 0%, rgba(0,0,0,0) 60%) /* glow baixo */,
+        linear-gradient(180deg, #0b1f44 0%, #0c1b36 40%, #0a1730 100%);
+      overflow-x: hidden;
+    }
+    /* Linhas da quadra (sutil) */
+    .court-lines::before,
+    .court-lines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .court-lines::before {
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 2px, transparent 2px);
+      background-size: 180px 120px, 180px 120px;
+      background-position: center center, center center;
+      mix-blend-mode: screen;
+      opacity: .25;
+      filter: blur(.2px);
+    }
+    .court-lines::after {
+      background:
+        radial-gradient(500px 180px at 75% 20%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(460px 160px at 25% 80%, rgba(255,255,255,.08), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: .6;
+    }
+
+    /* Vidro do header */
+    .glass {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(13, 28, 66, 0.55);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Botão 3D amarelo “bola” */
+    .ball-btn {
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.35),
+        0 10px 30px rgba(250, 204, 21, .3);
+      transform: translateZ(0);
+    }
+    .ball-btn:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.35),
+        0 14px 40px rgba(250, 204, 21, .45);
+    }
+
+    /* Cartões com brilho diagonal */
+    .card {
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute; inset: -120%;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.16) 50%, transparent 70%);
+      transform: rotate(12deg);
+      transition: transform .6s ease, opacity .6s ease;
+      opacity: 0;
+    }
+    .card:hover::after {
+      transform: translateX(40%) rotate(12deg);
+      opacity: 1;
+    }
+
+    /* Tênis ball SVG girando */
+    @keyframes spin {
+      from { transform: rotate(0); } to { transform: rotate(360deg); }
+    }
+    .spin {
+      animation: spin 2s linear infinite;
+    }
+
+    /* Drawer mobile */
+    .drawer-enter { transform: translateY(-8px); opacity: 0; }
+    .drawer-enter-active { transform: translateY(0); opacity: 1; transition: .25s ease; }
+
+    /* Patrocinadores desktop: caixas fixas laterais */
+    @media (min-width: 768px) {
+      .side-sponsor { width: 8cm; }
+      .side-gutter { width: 10cm; }
+    }
+
+    @media screen and (min-width: 1024px) {
+    /* Desktop: largura fixa de 10cm */
+        div.faixa-lateral { width: 10cm !important; }
+	}
+
+  /* Mantém o menu aberto enquanto o mouse se move entre o botão e o submenu */
+  .group:hover ul,
+  .group ul:hover {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  /* Dá um tempo pro menu não sumir instantaneamente */
+  .group ul {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  /* Cria uma área “de segurança invisível” entre o botão e o submenu */
+  .group:hover::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 10px; /* ← esse espaço invisível é o que impede o sumiço */
+  }
+
+      #tsparticles {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        top: 0;
+        left: 0;
+      }
+
+      body {
+				padding-top: 00px; /* evita sobreposição do header fixo */
+			}
+      
+      /* Animação fade-in */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .submenu {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 100%;
+        z-index: 50;
+        background-color: white;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 0.5rem;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      li.group:hover > .submenu,
+      .submenu:hover {
+        display: block;
+      }
+
+      .scroll-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 600ms ease-out, transform 600ms ease-out;
+      }
+      .scroll-reveal.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .card-clickable {
+        cursor: pointer;
+      }
+
+      #modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        overflow: auto;
+        padding: 1rem;
+      }
+      .modal-content {
+        flex-shrink: 0;
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+        margin: auto;
+      }
+      #modal .close {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        font-size: 2rem;
+        color: white;
+        cursor: pointer;
+      }
+
+      /* Imagens e vídeos clicáveis */
+      img.clickable,
+      video.clickable {
+      cursor: pointer;
+      object-fit: cover;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      }
+
+      /* Miniaturas de vídeo com ícone play */
+      .video-thumb {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      }
+
+      .video-thumb::after {
+      content: "▶";
+      position: absolute;
+      font-size: 3rem;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      transition: 0.2s ease;
+      }
+
+      .video-thumb:hover::after {
+      color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.1);
+      }
+
+      /* Popup de aviso */
+      #popup-aviso {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #1e3a8a;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      font-weight: bold;
+      display: none;
+      z-index: 2000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Responsividade do menu móvel */
+      @media (max-width: 767px) {
+      #menu {
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        width: 100%;
+        z-index: 40;
+      }
+      }
+
+      @keyframes spin {
+  			from {
+    			transform: rotate(0deg);
+  				}
+  			to {
+   				 transform: rotate(360deg);
+ 				}
+			}
+
+			.spin-ball {
+ 				 animation: spin 2s linear infinite;
+			}
+
+      /* 🔧 Força os vídeos a seguirem o mesmo padrão das imagens na galeria */
+.video-thumb video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1; /* mantém formato quadrado */
+  object-fit: cover; /* preenche a área sem distorcer */
+  border-radius: 0.5rem; /* mesmo arredondamento das imagens */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3); /* mesmo sombreamento */
+}
+
+/* Garante que o container dos vídeos também tenha tamanho fixo igual às imagens */
+.video-thumb {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+
+    </style>
+  </head>
+
+  <body class="text-gray-100 court-lines flex min-h-screen flex-col">
+
+    <!-- 🎾 Faixa lateral esquerda -->
+    <div
+        class="faixa-lateral hidden md:block fixed top-0 left-0 bg-[url('assets/saibro_2.jpg')] bg-repeat-y bg-center bg-[length:100%_auto] opacity-90 z-0"
+        style="height: 100vh; width: 20vw;"
+    ></div>
+
+    <!-- 🎾 Faixa lateral direita -->
+    <div
+        class="faixa-lateral hidden md:block fixed top-0 right-0 bg-[url('assets/saibro_2.jpg')] bg-repeat-y bg-center bg-[length:100%_auto] opacity-90 z-0"
+        style="height: 100vh; width: 20vw;"
+    ></div>
+
+  <!-- Header fixo ultra moderno -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass">
+    <div class="max-w-7xl px-0 md:px-0">
+      <div class="flex h-16 items-center justify-between">
+        <!-- Marca -->
+        <a href="index.html" class="flex items-center gap-3 group">
+          <img src="logo1.png" alt="TC22A" class="w-8 h-8 spin" />
+          <div class="leading-none">
+            <div class="font-extrabold tracking-wide text-lg md:text-xl">TC22A</div>
+            <div class="text-[10px] md:text-xs opacity-80">O mais querido de Araraquara</div>
+          </div>
+        </a>
+
+        <!-- Nav desktop -->
+        <nav class="hidden md:block">
+          <ul class="flex items-center gap-6 text-sm">
+            <li><a class="hover:opacity-90" href="index.html">Home</a></li>
+            <li><a class="hover:opacity-90" href="noticias.html">Notícias</a></li>
+
+            <!-- Jogos & Resultados -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Jogos & Resultados ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="primeira.html">1ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="segunda.html">2ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="terceira.html">3ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="quarta.html">4ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="quinta.html">5ª Rodada</a></li>
+              </ul>
+            </li>
+
+            <!-- Ranking -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Ranking ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="ranking_primeiro_sem_2025.html">1º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="ranking_segundo_sem_2025.html">2º Semestre 2025</a></li>
+              </ul>
+            </li>
+
+            <!-- Galeria -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Galeria ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_primeiro_sem_2025.html">1º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_segundo_sem_2025.html">2º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_22_pela_regiao_2025.html">22 de Agosto nos torneios</a></li>
+              </ul>
+            </li>
+
+            <li><a class="hover:opacity-90" href="curiosidades.html">Curiosidades</a></li>
+            <li><a class="hover:opacity-90" href="dicas.html">Dicas do "Mais Querido"</a></li>
+            <li><a class="hover:opacity-90" href="transmissao.html">Ao Vivo</a></li>
+            <li><a class="hover:opacity-90" href="sobre.html">Sobre</a></li>
+            <li><a class="hover:opacity-90" href="tenista.html">Área do Tenista</a></li>
+            <li><a class="hover:opacity-90" href="contato.html">Contato</a></li>
+          </ul>
+        </nav>
+
+        <!-- Botão hamburguer (mobile) -->
+        <button id="btnMenu" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 hover:bg-white/15 ring-1 ring-white/10">
+          <svg width="22" height="22" fill="none" stroke="currentColor" class="opacity-90"><path d="M3 6h16M3 11h16M3 16h16" stroke-linecap="round" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer mobile -->
+<div id="drawer" class="hidden md:hidden">
+  <div class="mx-auto max-w-7xl px-4 py-3">
+    <ul class="grid gap-2 text-sm">
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="index.html">Home</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="noticias.html">Notícias</a></li>
+
+      <!-- Jogos -->
+      <li>
+        <button onclick="toggleSubmenu('jogos')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Jogos & Resultados</span> <span id="icon-jogos">▸</span>
+        </button>
+      </li>
+      <div id="submenu-jogos" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="primeira.html">1ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="segunda.html">2ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="terceira.html">3ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="quarta.html">4ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="quinta.html">5ª Rodada</a>
+      </div>
+
+      <!-- Ranking -->
+      <li>
+        <button onclick="toggleSubmenu('ranking')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Ranking</span> <span id="icon-ranking">▸</span>
+        </button>
+      </li>
+      <div id="submenu-ranking" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="ranking_primeiro_sem_2025.html">1º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="ranking_segundo_sem_2025.html">2º Sem/2025</a>
+      </div>
+
+      <!-- Galeria -->
+      <li>
+        <button onclick="toggleSubmenu('galeria')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Galeria</span> <span id="icon-galeria">▸</span>
+        </button>
+      </li>
+      <div id="submenu-galeria" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_primeiro_sem_2025.html">1º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_segundo_sem_2025.html">2º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_22_pela_regiao_2025.html">Torneios</a>
+      </div>
+
+      <!-- Restante -->
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="curiosidades.html">Curiosidades</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="dicas.html">Dicas do "Mais Querido"</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="transmissao.html">Ao Vivo</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="sobre.html">Sobre</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="tenista.html">Área do Tenista</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="contato.html">Contato</a></li>
+    </ul>
+  </div>
+</div>
+
+    </header>
+    
+     <main class="relative z-10 flex-grow pt-[8.5rem] px-4 md:px-8 max-w-5xl mx-auto">
+    <div id="tsparticles"></div>
+    <!-- 🎾 Seção de Notícias -->
+<section class="text-center mb-12">
+  <h2 class="text-4xl md:text-5xl font-extrabold text-yellow-400">🎾 Galeria de Fotos e Vídeos - 22 de Agosto nos Torneios pela Região</h2>
+  <p class="mt-4 text-lg text-gray-200/90">
+    Confira os momentos dos Atletas do 22 nos Torneios pela Região - Clube 22 de Agosto, o mais querido de Araraquara!
+  </p>
+</section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <img src="assets/tenistas.jpg" alt="Tenistas do Clube 22" title="Tenistas do Clube 22" class="rounded shadow aspect-square clickable">
+      <img src="assets/Podium Araras.jpg" alt="Pódio em Araras" title="Pódio em Araras" class="rounded shadow aspect-square clickable">
+      <img src="assets/Trofeu Araras.jpg" alt="Troféu em Araras" title="Troféu em Araras" class="rounded shadow aspect-square clickable">
+      <img src="assets/Fernando_1.JPG" alt="Troféu em Araras" title="Fernando Araras" class="rounded shadow aspect-square clickable">
+      <img src="assets/Fernando_2.JPG" alt="Troféu em Araras" title="Fernando Araras" class="rounded shadow aspect-square clickable">
+      <img src="assets/Fernando_3.JPG" alt="Troféu em Araras" title="Fernando Araras" class="rounded shadow aspect-square clickable">
+      <img src="assets/Fernando_4.JPG" alt="Troféu em Araras" title="Fernando Araras" class="rounded shadow aspect-square clickable">
+
+      <div class="video-thumb clickable">
+        <video src="assets/Fernando sacando.mp4" title="Fernando sacando" preload="metadata"></video>
+      </div>
+
+      <img src="assets/Junior1.jpg" alt="Junior 1 - Clube 22" title="Junior 1 - Clube 22" class="rounded shadow aspect-square clickable">
+      <img src="assets/Junior2.jpg" alt="Junior 2 - Clube 22" title="Junior 2 - Clube 22" class="rounded shadow aspect-square clickable">
+      <img src="assets/Junior3.jpg" alt="Junior 3 - Clube 22" title="Junior 3 - Clube 22" class="rounded shadow aspect-square clickable">
+      <img src="assets/Junior4.jpg" alt="Junior 4 - Clube 22" title="Junior 4 - Clube 22" class="rounded shadow aspect-square clickable">
+
+      <div class="video-thumb clickable">
+        <video src="assets/Junior largadinha.mp4" title="Junior largadinha" preload="metadata"></video>
+      </div>
+
+      <img src="assets/magner_fernandao_nautico.jpg" alt="Magner e Fernandão no Náutico" title="Magner e Fernandão no Náutico" class="rounded shadow aspect-square clickable">
+    </div>
+    </main>
+
+    <!-- Modal corrigido -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-80 hidden items-center justify-center z-50">
+      <div class="relative max-w-5xl max-h-[90vh]">
+        <span class="close absolute -top-10 right-0 text-white text-4xl cursor-pointer font-bold"
+          >&times;</span
+        >
+        <div class="modal-content flex justify-center items-center"></div>
+      </div>
+    </div>
+
+    <div id="popup-aviso">⚠️ Direitos reservados à TC22A</div>
+
+    <!-- Footer -->
+  <footer id="footer" class="glass">
+    <div class="mx-auto max-w-7xl px-4 md:px-8">
+      <div class="flex flex-col items-center justify-center text-center py-3">
+        <p class="text-base font-extrabold tracking-wide md:text-xl">
+          <span class="trophy-icon">🏆</span>
+          © 2025 TC22A — O canal da Barragem do Clube 22 de Agosto
+          <span class="racket-icon">🎾</span>
+        </p>
+        <p class="text-sm mt-1 opacity-90">
+          Desenvolvido por Fernando Silva <img src="assets/whatsapp.png" alt="WhatsApp" class="w-4 h-4 inline-block mx-1" /> (16) 997063560🎾
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script inteligente do footer -->
+  <script>
+    function ajustarFooter() {
+      const footer = document.getElementById("footer");
+      const body = document.body;
+      const html = document.documentElement;
+      const alturaPagina = Math.max(
+        body.scrollHeight,
+        body.offsetHeight,
+        html.clientHeight,
+        html.scrollHeight,
+        html.offsetHeight
+      );
+
+      // Se o conteúdo é menor que a altura da janela → fixa o footer
+      if (alturaPagina <= window.innerHeight) {
+        footer.classList.add("fixed", "bottom-0", "left-0", "right-0", "z-50");
+      } else {
+        footer.classList.remove("fixed", "bottom-0", "left-0", "right-0", "z-50");
+      }
+    }
+
+    // Verifica ao carregar e ao redimensionar
+    window.addEventListener("load", ajustarFooter);
+    window.addEventListener("resize", ajustarFooter);
+  </script>
+
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <script>
+			tsParticles.load("tsparticles", {
+				particles: {
+					number: { value: 40 },
+					color: { value: ["#facc15", "#3b82f6"] },
+					shape: { type: "circle" },
+					opacity: { value: 0.6 },
+					size: { value: 3 },
+					move: { enable: true, speed: 1, direction: "none", outModes: "out" },
+				},
+				interactivity: {
+					events: { onHover: { enable: true, mode: "repulse" } },
+					modes: { repulse: { distance: 100 } },
+				},
+				detectRetina: true,
+			});
+    </script>
+
+  <script>
+    // Mobile drawer
+    const btnMenu = document.getElementById('btnMenu');
+    const drawer  = document.getElementById('drawer');
+    btnMenu.addEventListener('click', () => {
+      const opening = drawer.classList.contains('hidden');
+      if (opening) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('drawer-enter');
+        requestAnimationFrame(() => {
+          drawer.classList.add('drawer-enter-active');
+          drawer.classList.remove('drawer-enter');
+        });
+      } else {
+        drawer.classList.add('drawer-enter');
+        drawer.classList.remove('drawer-enter-active');
+        setTimeout(() => drawer.classList.add('hidden'), 180);
+      }
+    });
+
+    // Patrocinadores mobile: carrossel simples
+    (function sponsorAutoScroll(){
+      const scroll = document.getElementById('sponsorScroll');
+      const viewport = document.getElementById('sponsorViewport');
+      if(!scroll || !viewport) return;
+      let idx = 0;
+      let vw = viewport.offsetWidth;
+      const update = () => scroll.style.transform = `translateX(-${idx*vw}px)`;
+      window.addEventListener('resize', () => { vw = viewport.offsetWidth; update(); });
+      setInterval(() => { idx = (idx+1) % scroll.children.length; update(); }, 2800);
+    })();
+
+    // GSAP: animações de entrada
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero
+    gsap.from("h2", { y: 16, opacity: 0, duration: 0.8, ease: "power3.out", delay: .1 });
+    gsap.from("main section p", { y: 12, opacity: 0, duration: 0.8, ease: "power3.out", stagger: .06, delay: .2 });
+
+    // Botões
+    gsap.from(".ball-btn", { y: 10, opacity: 0, duration: .7, ease: "power3.out", delay: .25 });
+
+    // Cards
+    gsap.utils.toArray(".card").forEach((el, i) => {
+      gsap.from(el, {
+        y: 18, opacity: 0, duration: .7, delay: .15 * i,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 84%" }
+      });
+    });
+
+    // Reflexo dinâmico leve (scroll)
+    gsap.to(document.body, {
+      backgroundPosition: "50% 20%, 50% 90%, 0 0",
+      ease: "none",
+      scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: .4 }
+    });
+  </script>
+
+  <script>
+    function toggleSubmenu(id) {
+      const submenu = document.getElementById(`submenu-${id}`);
+      const icon = document.getElementById(`icon-${id}`);
+      const isOpen = !submenu.classList.contains("hidden");
+      submenu.classList.toggle("hidden");
+      icon.textContent = isOpen ? "▸" : "▾";
+    }
+  </script>
+
+
+    <script>
+      // --- MODAL CORRIGIDO ---
+      const modal = document.getElementById("modal");
+      const modalContent = modal.querySelector(".modal-content");
+      const closeBtn = modal.querySelector(".close");
+
+      document.querySelectorAll(".clickable").forEach((item) => {
+        item.addEventListener("click", () => {
+          modal.style.display = "flex";
+
+          if (item.tagName === "IMG") {
+            modalContent.innerHTML = `
+              <img src="${item.src}" alt="${item.alt}" class="max-w-full max-h-[90vh] rounded-lg shadow-lg">
+            `;
+          } else if (item.tagName === "VIDEO") {
+            const video = document.createElement("video");
+            video.src = item.src;
+            video.controls = true;
+            video.autoplay = true;
+            video.className = "max-w-full max-h-[90vh] rounded-lg shadow-lg";
+            modalContent.innerHTML = "";
+            modalContent.appendChild(video);
+          }
+        });
+      });
+
+      function fecharModal() {
+        const video = modalContent.querySelector("video");
+        if (video) {
+          video.pause();
+          video.currentTime = 0;
+        }
+        modalContent.innerHTML = "";
+        modal.style.display = "none";
+      }
+
+      closeBtn.addEventListener("click", fecharModal);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") fecharModal();
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) fecharModal();
+      });
+
+<!-- Script para abrir/fechar menu no mobile -->
+   
+      document.addEventListener("DOMContentLoaded", function () {
+        const toggle = document.getElementById("menu-toggle");
+        const menu = document.getElementById("menu");
+        const header = document.querySelector("header");
+
+        if (!toggle || !menu) return;
+
+        function showMenu() {
+          menu.classList.remove("hidden");
+          menu.classList.add("block");
+          const top = header ? header.getBoundingClientRect().height : 0;
+          menu.style.position = "fixed";
+          menu.style.top = `${top}px`;
+          menu.style.left = "0";
+          menu.style.width = "100%";
+          menu.style.zIndex = "40";
+        }
+
+        function hideMenu() {
+          menu.classList.add("hidden");
+          menu.classList.remove("block");
+          menu.style.position = "";
+          menu.style.top = "";
+          menu.style.left = "";
+          menu.style.width = "";
+          menu.style.zIndex = "";
+        }
+
+        toggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (menu.classList.contains("hidden")) {
+            showMenu();
+          } else {
+            hideMenu();
+          }
+        });
+
+        document.addEventListener("click", function (e) {
+          if (window.innerWidth < 768) {
+            if (!menu.contains(e.target) && e.target !== toggle) {
+              if (!menu.classList.contains("hidden")) hideMenu();
+            }
+          }
+        });
+
+        window.addEventListener("resize", function () {
+          if (window.innerWidth >= 768) {
+            menu.style.position = "";
+            menu.style.top = "";
+            menu.style.left = "";
+            menu.style.width = "";
+            menu.style.zIndex = "";
+            menu.classList.remove("hidden");
+            menu.classList.remove("block");
+          } else {
+            if (
+              !menu.classList.contains("hidden") &&
+              !menu.classList.contains("block")
+            ) {
+              menu.classList.add("hidden");
+            }
+          }
+        });
+      });
+    </script>
+
+    </script>
+  </body>
+</html>
+

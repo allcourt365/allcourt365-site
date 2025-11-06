@@ -1,0 +1,536 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TC22A -  Ranking 2º Semestre 2025</title>
+  <link rel="icon" href="logo1.png" />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <!-- Fundo dinâmico -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+
+    <style>
+    /* ======= Fundo com reflexo de luz de quadra ======= */
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 400px at 50% 0%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 50%) /* reflexo topo */,
+        radial-gradient(900px 300px at 50% 100%, rgba(0,80,160,.15) 0%, rgba(0,0,0,0) 60%) /* glow baixo */,
+        linear-gradient(180deg, #0b1f44 0%, #0c1b36 40%, #0a1730 100%);
+      overflow-x: hidden;
+    }
+    /* Linhas da quadra (sutil) */
+    .court-lines::before,
+    .court-lines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .court-lines::before {
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 2px, transparent 2px);
+      background-size: 180px 120px, 180px 120px;
+      background-position: center center, center center;
+      mix-blend-mode: screen;
+      opacity: .25;
+      filter: blur(.2px);
+    }
+    .court-lines::after {
+      background:
+        radial-gradient(500px 180px at 75% 20%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(460px 160px at 25% 80%, rgba(255,255,255,.08), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: .6;
+    }
+
+    /* Vidro do header */
+    .glass {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(13, 28, 66, 0.55);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Botão 3D amarelo “bola” */
+    .ball-btn {
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.35),
+        0 10px 30px rgba(250, 204, 21, .3);
+      transform: translateZ(0);
+    }
+    .ball-btn:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.35),
+        0 14px 40px rgba(250, 204, 21, .45);
+    }
+
+    /* Cartões com brilho diagonal */
+    .card {
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute; inset: -120%;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.16) 50%, transparent 70%);
+      transform: rotate(12deg);
+      transition: transform .6s ease, opacity .6s ease;
+      opacity: 0;
+    }
+    .card:hover::after {
+      transform: translateX(40%) rotate(12deg);
+      opacity: 1;
+    }
+
+    /* Tênis ball SVG girando */
+    @keyframes spin {
+      from { transform: rotate(0); } to { transform: rotate(360deg); }
+    }
+    .spin {
+      animation: spin 7s linear infinite;
+    }
+
+    /* Drawer mobile */
+    .drawer-enter { transform: translateY(-8px); opacity: 0; }
+    .drawer-enter-active { transform: translateY(0); opacity: 1; transition: .25s ease; }
+
+
+    /* Patrocinadores desktop: caixas fixas laterais */
+    @media (min-width: 768px) {
+      .side-sponsor { width: 8cm; }
+      .side-gutter { width: 10cm; }
+    }
+
+    @media screen and (min-width: 1024px) {
+    /* Desktop: largura fixa de 10cm */
+        div.faixa-lateral { width: 10cm !important; }
+	}
+
+  /* Zera qualquer rolagem lateral */
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Garante que o container nunca ultrapasse a tela */
+  .ranking-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  /* Corrige largura fixa das colunas */
+  .ranking-container .w-\[400px\] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Ajusta tabelas para nunca sair da tela */
+  table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    word-break: break-word;
+  }
+
+  /* Estilo responsivo no mobile */
+  @media (max-width: 768px) {
+    .ranking-container {
+      padding: 0 0px;
+      overflow-x: hidden;
+    }
+
+    .ranking-container table {
+      font-size: 14px;
+    }
+  }
+
+  </style>
+</head>
+
+<body class="text-gray-100 court-lines flex min-h-screen flex-col">
+
+    <!-- 🎾 Faixa lateral esquerda -->
+    <div
+        class="faixa-lateral hidden md:block fixed top-0 left-0 bg-[url('assets/saibro_2.jpg')] bg-repeat-y bg-center bg-[length:100%_auto] opacity-90 z-0"
+        style="height: 100vh; width: 20vw;"
+    ></div>
+
+    <!-- 🎾 Faixa lateral direita -->
+    <div
+        class="faixa-lateral hidden md:block fixed top-0 right-0 bg-[url('assets/saibro_2.jpg')] bg-repeat-y bg-center bg-[length:100%_auto] opacity-90 z-0"
+        style="height: 100vh; width: 20vw;"
+    ></div>
+
+  <!-- Header fixo ultra moderno -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass">
+    <div class="max-w-7xl px-0 md:px-0">
+      <div class="flex h-16 items-center justify-between">
+        <!-- Marca -->
+        <a href="index.html" class="flex items-center gap-3 group">
+          <img src="logo1.png" alt="TC22A" class="w-8 h-8 spin" />
+          <div class="leading-none">
+            <div class="font-extrabold tracking-wide text-lg md:text-xl">TC22A</div>
+            <div class="text-[10px] md:text-xs opacity-80">O mais querido de Araraquara</div>
+          </div>
+        </a>
+
+        <!-- Nav desktop -->
+        <nav class="hidden md:block">
+          <ul class="flex items-center gap-6 text-sm">
+            <li><a class="hover:opacity-90" href="index.html">Home</a></li>
+            <li><a class="hover:opacity-90" href="noticias.html">Notícias</a></li>
+
+            <!-- Jogos & Resultados -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Jogos & Resultados ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="primeira.html">1ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="segunda.html">2ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="terceira.html">3ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="quarta.html">4ª Rodada</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="quinta.html">5ª Rodada</a></li>
+              </ul>
+            </li>
+
+            <!-- Ranking -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Ranking ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="ranking_primeiro_sem_2025.html">1º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="ranking_segundo_sem_2025.html">2º Semestre 2025</a></li>
+              </ul>
+            </li>
+
+            <!-- Galeria -->
+            <li class="relative group">
+              <button class="hover:opacity-90 flex items-center gap-1">Galeria ▾</button>
+              <ul class="absolute left-0 mt-3 w-44 rounded-lg bg-white/95 text-blue-900 shadow-xl ring-1 ring-black/5 p-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition">
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_primeiro_sem_2025.html">1º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_segundo_sem_2025.html">2º Semestre 2025</a></li>
+                <li><a class="block px-3 py-2 rounded hover:bg-blue-50" href="galeria_22_pela_regiao_2025.html">22 de Agosto nos torneios</a></li>
+              </ul>
+            </li>
+
+            <li><a class="hover:opacity-90" href="curiosidades.html">Curiosidades</a></li>
+            <li><a class="hover:opacity-90" href="dicas.html">Dicas do "Mais Querido"</a></li>
+            <li><a class="hover:opacity-90" href="transmissao.html">Ao Vivo</a></li>
+            <li><a class="hover:opacity-90" href="sobre.html">Sobre</a></li>
+            <li><a class="hover:opacity-90" href="tenista.html">Área do Tenista</a></li>
+            <li><a class="hover:opacity-90" href="contato.html">Contato</a></li>
+          </ul>
+        </nav>
+
+        <!-- Botão hamburguer (mobile) -->
+        <button id="btnMenu" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 hover:bg-white/15 ring-1 ring-white/10">
+          <svg width="22" height="22" fill="none" stroke="currentColor" class="opacity-90"><path d="M3 6h16M3 11h16M3 16h16" stroke-linecap="round" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer mobile -->
+<div id="drawer" class="hidden md:hidden">
+  <div class="mx-auto max-w-7xl px-4 py-3">
+    <ul class="grid gap-2 text-sm">
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="index.html">Home</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="noticias.html">Notícias</a></li>
+
+      <!-- Jogos -->
+      <li>
+        <button onclick="toggleSubmenu('jogos')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Jogos & Resultados</span> <span id="icon-jogos">▸</span>
+        </button>
+      </li>
+      <div id="submenu-jogos" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="primeira.html">1ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="segunda.html">2ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="terceira.html">3ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="quarta.html">4ª Rodada</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="quinta.html">5ª Rodada</a>
+      </div>
+
+      <!-- Ranking -->
+      <li>
+        <button onclick="toggleSubmenu('ranking')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Ranking</span> <span id="icon-ranking">▸</span>
+        </button>
+      </li>
+      <div id="submenu-ranking" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="ranking_primeiro_sem_2025.html">1º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="ranking_segundo_sem_2025.html">2º Sem/2025</a>
+      </div>
+
+      <!-- Galeria -->
+      <li>
+        <button onclick="toggleSubmenu('galeria')" class="w-full text-left flex justify-between items-center rounded px-3 py-2 hover:bg-white/10">
+          <span>Galeria</span> <span id="icon-galeria">▸</span>
+        </button>
+      </li>
+      <div id="submenu-galeria" class="hidden grid grid-cols-2 gap-2 mt-2 pl-3">
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_primeiro_sem_2025.html">1º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_segundo_sem_2025.html">2º Sem/2025</a>
+        <a class="rounded px-3 py-2 hover:bg-white/10" href="galeria_22_pela_regiao_2025.html">Torneios</a>
+      </div>
+
+      <!-- Restante -->
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="curiosidades.html">Curiosidades</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="dicas.html">Dicas do "Mais Querido"</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="transmissao.html">Ao Vivo</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="sobre.html">Sobre</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="tenista.html">Área do Tenista</a></li>
+      <li><a class="block rounded px-3 py-2 hover:bg-white/10" href="contato.html">Contato</a></li>
+    </ul>
+  </div>
+</div>
+
+  </header>
+
+  <!-- Main -->
+    <!-- Main -->
+    <main class="p-8 flex-grow max-w-6xl mx-auto">
+      <div id="tsparticles"></div>
+
+      <section class="text-center py-16">
+         <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight">
+            Ranking após 4ª Rodada 
+         </h2>
+         <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight">
+            🎾 <span class="text-yellow-400 drop-shadow">2º Semestre 2025</span>
+         </h2>
+            <p class="mt-4 text-lg text-gray-200/90 max-w-2xl mx-auto">
+              Confira o Ranking Parcial da competição - Clube 22 de Agosto, <strong class="text-white/95"></strong>o mais querido de Araraquara!🎾
+            </p>
+      </section>
+
+      <section class="fade-in ranking-container">
+      <div class="flex flex-col lg:flex-row justify-center gap-12">
+
+    <!-- Categoria A -->
+    <div class="flex justify-center w-full lg:w-auto">
+      <div class="w-[400px]">
+        <h3 class="text-2xl font-semibold text-yellow-300 mb-0 text-center">Categoria A</h3>
+
+        <!-- AQUI ENTRA A BORDA -->
+        <div class="bg-white/95 p-4 shadow rounded border border-white/40">
+          <div class="overflow-x-auto">
+            <table class="w-full bg-white rounded overflow-hidden border border-gray-300 text-gray-900">
+              <thead class="bg-blue-900 text-white">
+                <tr>
+                  <th class="py-2 px-4 text-left">Posição</th>
+                  <th class="py-2 px-4 text-left">Jogador</th>
+                  <th class="py-2 px-4 text-left">Pontos</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-900">
+                <tr class="border-b bg-yellow-300"><td class="py-2 px-4">1º</td><td class="py-2 px-4">🥇 Fabinho</td><td class="py-2 px-4">12</td></tr>
+                  <tr class="border-b bg-gray-300"><td class="py-2 px-4">2º</td><td class="py-2 px-4">🥈 Gabriel</td><td class="py-2 px-4">12</td></tr>
+                  <tr class="border-b bg-orange-200"><td class="py-2 px-4">3º</td><td class="py-2 px-4">🥉 Magner</td><td class="py-2 px-4">12</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">4º</td><td class="py-2 px-4">Older</td><td class="py-2 px-4">11</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">5º</td><td class="py-2 px-4">Jota</td><td class="py-2 px-4">9</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">6º</td><td class="py-2 px-4">Guilherme</td><td class="py-2 px-4">9</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">7º</td><td class="py-2 px-4">Felipe</td><td class="py-2 px-4">6</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">8º</td><td class="py-2 px-4">Lucas</td><td class="py-2 px-4">6</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">9º</td><td class="py-2 px-4">Clayton</td><td class="py-2 px-4">5</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">10º</td><td class="py-2 px-4">Fábio Martins</td><td class="py-2 px-4">5</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">11º</td><td class="py-2 px-4">Protázio</td><td class="py-2 px-4">5</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">12º</td><td class="py-2 px-4">Cássio</td><td class="py-2 px-4">5</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">13º</td><td class="py-2 px-4">André</td><td class="py-2 px-4">4</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">14º</td><td class="py-2 px-4">Pedrão</td><td class="py-2 px-4">3</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">15º</td><td class="py-2 px-4">David</td><td class="py-2 px-4">0</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">16º</td><td class="py-2 px-4">Gilmar</td><td class="py-2 px-4">0</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">17º</td><td class="py-2 px-4">Altair</td><td class="py-2 px-4">0</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">18º</td><td class="py-2 px-4">Ricardo</td><td class="py-2 px-4">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoria B -->
+    <div class="flex justify-center w-full lg:w-auto">
+      <div class="w-[400px]">
+        <h3 class="text-2xl font-semibold text-yellow-300 mb-0 text-center">Categoria B</h3>
+        <div class="bg-white/95 p-4 shadow rounded border border-white/40">
+          <div class="overflow-x-auto">
+            <table class="w-full bg-white rounded overflow-hidden border border-gray-300 text-gray-900">
+              <thead class="bg-blue-900 text-white">
+                <tr>
+                  <th class="py-2 px-4 text-left">Posição</th>
+                  <th class="py-2 px-4 text-left">Jogador</th>
+                  <th class="py-2 px-4 text-left">Pontos</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-900">
+                <tr class="border-b bg-yellow-300"><td class="py-2 px-4">1º</td><td class="py-2 px-4">🥇 Vini</td><td class="py-2 px-4">12</td></tr>
+                  <tr class="border-b bg-gray-300"><td class="py-2 px-4">2º</td><td class="py-2 px-4">🥈 Pietro</td><td class="py-2 px-4">9</td></tr>
+                  <tr class="border-b bg-orange-200"><td class="py-2 px-4">3º</td><td class="py-2 px-4">🥉 Rodrigo</td><td class="py-2 px-4">9</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">4º</td><td class="py-2 px-4">Júnior</td><td class="py-2 px-4">8</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">5º</td><td class="py-2 px-4">Fernando</td><td class="py-2 px-4">8</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">6º</td><td class="py-2 px-4">Toninho Facão</td><td class="py-2 px-4">7</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">7º</td><td class="py-2 px-4">Homero</td><td class="py-2 px-4">6</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">8º</td><td class="py-2 px-4">Galiani</td><td class="py-2 px-4">6</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">9º</td><td class="py-2 px-4">Laís</td><td class="py-2 px-4">4</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">10º</td><td class="py-2 px-4">Azevedo</td><td class="py-2 px-4">3</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">11º</td><td class="py-2 px-4">Wed</td><td class="py-2 px-4">3</td></tr>
+                  <tr class="border-b"><td class="py-2 px-4">12º</td><td class="py-2 px-4">Augusto</td><td class="py-2 px-4">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="mt-10 text-center">
+        <a
+          href="index.html"
+          class="inline-block bg-yellow-400 text-blue-900 px-8 py-3 rounded-full font-semibold hover:bg-yellow-500 transition transform hover:scale-105">
+          ← Voltar para Home
+        </a>
+      </div>      
+
+    </main>
+
+    <!-- Footer -->
+  <footer id="footer" class="glass">
+    <div class="mx-auto max-w-7xl px-4 md:px-8">
+      <div class="flex flex-col items-center justify-center text-center py-3">
+        <p class="text-base font-extrabold tracking-wide md:text-xl">
+          <span class="trophy-icon">🏆</span>
+          © 2025 TC22A — O canal da Barragem do Clube 22 de Agosto
+          <span class="racket-icon">🎾</span>
+        </p>
+        <p class="text-sm mt-1 opacity-90">
+          Desenvolvido por Fernando Silva <img src="assets/whatsapp.png" alt="WhatsApp" class="w-4 h-4 inline-block mx-1" /> (16) 997063560🎾
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script inteligente do footer -->
+  <script>
+    function ajustarFooter() {
+      const footer = document.getElementById("footer");
+      const body = document.body;
+      const html = document.documentElement;
+      const alturaPagina = Math.max(
+        body.scrollHeight,
+        body.offsetHeight,
+        html.clientHeight,
+        html.scrollHeight,
+        html.offsetHeight
+      );
+
+      // Se o conteúdo é menor que a altura da janela → fixa o footer
+      if (alturaPagina <= window.innerHeight) {
+        footer.classList.add("fixed", "bottom-0", "left-0", "right-0", "z-50");
+      } else {
+        footer.classList.remove("fixed", "bottom-0", "left-0", "right-0", "z-50");
+      }
+    }
+
+    // Verifica ao carregar e ao redimensionar
+    window.addEventListener("load", ajustarFooter);
+    window.addEventListener("resize", ajustarFooter);
+  </script>
+
+    <!-- Script Fundo Dinâmico -->
+    <script>
+      tsParticles.load("tsparticles", {
+        particles: {
+          number: { value: 40 },
+          color: { value: ["#facc15", "#3b82f6"] },
+          shape: { type: "circle" },
+          opacity: { value: 0.6 },
+          size: { value: 3 },
+          move: { enable: true, speed: 1, direction: "none", outModes: "out" },
+        },
+        interactivity: {
+          events: { onHover: { enable: true, mode: "repulse" } },
+          modes: { repulse: { distance: 100 } },
+        },
+        detectRetina: true,
+      });
+    </script>
+
+    <script>
+    // Mobile drawer
+    const btnMenu = document.getElementById('btnMenu');
+    const drawer  = document.getElementById('drawer');
+    btnMenu.addEventListener('click', () => {
+      const opening = drawer.classList.contains('hidden');
+      if (opening) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('drawer-enter');
+        requestAnimationFrame(() => {
+          drawer.classList.add('drawer-enter-active');
+          drawer.classList.remove('drawer-enter');
+        });
+      } else {
+        drawer.classList.add('drawer-enter');
+        drawer.classList.remove('drawer-enter-active');
+        setTimeout(() => drawer.classList.add('hidden'), 180);
+      }
+    });
+    </script>
+
+    <!-- Scroll reveal -->
+    <script>
+      const revealItems = document.querySelectorAll(".scroll-reveal");
+      const fadeSections = document.querySelectorAll("section.fade-in");
+
+      const observerOptions = {
+        root: null,
+        rootMargin: "0px",
+        threshold: 0.12,
+      };
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("show");
+          else entry.target.classList.remove("show");
+        });
+      }, observerOptions);
+
+      revealItems.forEach((el) => revealObserver.observe(el));
+      fadeSections.forEach((sec) => revealObserver.observe(sec));
+    </script>
+
+    <script>
+  function toggleSubmenu(nome) {
+    const submenu = document.getElementById(`submenu-${nome}`);
+    const icon = document.getElementById(`icon-${nome}`);
+    const aberto = !submenu.classList.contains('hidden');
+
+    // Fecha todos os outros submenus
+    document.querySelectorAll('[id^="submenu-"]').forEach((el) => el.classList.add('hidden'));
+    document.querySelectorAll('[id^="icon-"]').forEach((ic) => ic.textContent = '▸');
+
+    // Alterna o submenu clicado
+    if (!aberto) {
+      submenu.classList.remove('hidden');
+      icon.textContent = '▾';
+    } else {
+      submenu.classList.add('hidden');
+      icon.textContent = '▸';
+    }
+  }
+</script>
+
+
+  </body>
+</html>
+

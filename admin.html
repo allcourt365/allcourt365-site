@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - AllCourt365</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <h1>AllCourt<span class="highlight">365</span></h1>
+                <p class="tagline">Painel Administrativo</p>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">← Voltar ao Site</a></li>
+                    <li><a href="#" id="logout-btn" class="nav-link hidden">Sair</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="login-section" class="admin-login-section">
+        <div class="container">
+            <div class="login-card">
+                <h2>Login Administrativo</h2>
+                <p>Acesse o painel para gerenciar notícias e clubes</p>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Usuário</label>
+                        <input type="text" id="username" name="username" required placeholder="Digite o usuário">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" name="password" required placeholder="Digite a senha">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="admin-panel" class="admin-panel-section">
+        <div class="container">
+            <h2 class="section-title">Painel de Administração</h2>
+            
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-tab="news">Gerenciar Notícias</button>
+                <button class="tab-btn" data-tab="clubs">Gerenciar Clubes</button>
+            </div>
+
+            <div id="news-tab" class="tab-content active">
+                <div class="admin-card">
+                    <h3>Gerenciar Notícias</h3>
+                    <div class="news-actions">
+                        <button id="add-news-btn" class="btn-primary">Adicionar Notícia</button>
+                        <button id="edit-news-btn" class="btn-secondary">Editar Notícia</button>
+                        <button id="delete-news-btn" class="btn-danger">Deletar Notícia</button>
+                    </div>
+                </div>
+
+                <!-- Formulário de Adicionar/Editar Notícia -->
+                <div id="news-form-card" class="admin-card hidden">
+                    <h3 id="news-form-title">Adicionar Nova Notícia</h3>
+                    <form id="news-form" class="admin-form">
+                        <input type="hidden" id="news-id">
+                        
+                        <div class="form-group">
+                            <label for="news-title">Título da Notícia</label>
+                            <input type="text" id="news-title" name="title" required placeholder="Digite o título da notícia">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="news-publish-date">Data de Publicação</label>
+                            <input type="date" id="news-publish-date" name="publishDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="news-summary">Resumo Breve</label>
+                            <textarea id="news-summary" name="summary" rows="3" required placeholder="Digite um resumo breve da notícia..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="news-content">Conteúdo</label>
+                            <textarea id="news-content" name="content" rows="6" required placeholder="Digite o conteúdo da notícia..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="news-author">Autor</label>
+                            <input type="text" id="news-author" name="author" placeholder="Nome do autor (padrão: Redação TC22A)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="news-image">Imagem da Notícia (opcional)</label>
+                            <input type="file" id="news-image" name="image" accept="image/*">
+                            <div id="image-preview" class="image-preview hidden">
+                                <img id="preview-img" src="" alt="Preview da imagem">
+                                <button type="button" id="remove-image-btn" class="btn-remove-image">×</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Salvar Notícia</button>
+                            <button type="button" id="cancel-news-btn" class="btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Notícias para Editar -->
+                <div id="edit-news-list" class="admin-card hidden">
+                    <h3>Selecionar Notícia para Editar</h3>
+                    <div id="editable-news-list" class="admin-list">
+                        <p class="loading">Carregando notícias...</p>
+                    </div>
+                    <button type="button" id="cancel-edit-btn" class="btn-secondary">Cancelar</button>
+                </div>
+
+                <!-- Lista de Notícias para Deletar -->
+                <div id="delete-news-list" class="admin-card hidden">
+                    <h3>Selecionar Notícia para Deletar</h3>
+                    <div id="deletable-news-list" class="admin-list">
+                        <p class="loading">Carregando notícias...</p>
+                    </div>
+                    <button type="button" id="cancel-delete-btn" class="btn-secondary">Cancelar</button>
+                </div>
+
+                <div class="admin-card">
+                    <h3>Notícias Publicadas</h3>
+                    <div id="news-list" class="admin-list">
+                        <p class="loading">Carregando notícias...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="clubs-tab" class="tab-content">
+                <div class="admin-card">
+                    <h3>Adicionar Novo Clube</h3>
+                    <form id="club-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="club-name">Nome do Clube</label>
+                            <input type="text" id="club-name" name="name" required placeholder="Digite o nome do clube">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="club-description">Descrição (opcional)</label>
+                            <textarea id="club-description" name="description" rows="3" placeholder="Breve descrição do clube..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="club-slug">Slug da Pasta</label>
+                            <input type="text" id="club-slug" name="slug" placeholder="nome-do-clube (será gerado automaticamente)">
+                            <small>O slug será usado para criar a pasta do clube em /clubes/[slug]/</small>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Adicionar Clube</button>
+                    </form>
+                </div>
+
+                <div class="admin-card">
+                    <h3>Clubes Cadastrados</h3>
+                    <div id="clubs-list" class="admin-list">
+                        <p class="loading">Carregando clubes...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 AllCourt365. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

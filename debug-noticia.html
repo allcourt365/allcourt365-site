@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>[DEBUG] Notícia</title>
+</head>
+<body style="font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto;">
+  <h1 id="t">Carregando...</h1>
+  <p id="m">—</p>
+  <p><button id="like">Curtir</button> <b id="count">0</b> curtidas</p>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // 1) Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyAq4L82RupPk6crE3OsAJQlTX_yfBpDy8c",
+      authDomain: "curtidas-allcourt365.firebaseapp.com",
+      projectId: "curtidas-allcourt365",
+      storageBucket: "curtidas-allcourt365.firebasestorage.app",
+      messagingSenderId: "100734321865",
+      appId: "1:100734321865:web:56143243dfa781358c3918",
+    };
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    // 2) Pega ?id=...
+    const id = new URLSearchParams(location.search).get("id");
+    if(!id){ document.getElementById("t").textContent = "Faltou ?id=... na URL"; throw new Error("no id"); }
+
+    // 3) Carrega notícia
+    (async () => {
+      const newsRef = doc(db, "news", id);
+      const snap = await getDoc(newsRef);
+      if(!snap.exists()){ document.getElementById("t").textContent = "Notícia não encontrada"; return; }
+      const a = snap.data();
+      document.getElementById("t").textContent = a.title || "(sem título)";
+      document.getElementById("m").textContent = a.summary || a.content?.slice(0,140) || "(sem conteúdo)";
+    })().catch(e => console.error(e));
+
+    // 4) Curtidas
+    const likeRef = doc(db, "likes", id);
+    // cria doc de curtidas se não existir
+    getDoc(likeRef).then(s => { if(!s.exists()) return setDoc(likeRef, {count:0}); });
+
+    // live counter
+    onSnapshot(likeRef, (s) => {
+      document.getElementById("count").textContent = s.exists() ? (s.data().count || 0) : 0;
+    });
+
+    // botão
+    document.getElementById("like").addEventListener("click", async () => {
+      await updateDoc(likeRef, { count: increment(1) });
+    });
+  </script>
+</body>
+</html>

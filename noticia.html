@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notícia - AllCourt365</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="main-header">
+    <div class="container">
+      <div class="logo">
+        <h1>AllCourt<span class="highlight">365</span></h1>
+        <p class="tagline">Sua plataforma esportiva completa</p>
+      </div>
+      <nav class="main-nav">
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">← Voltar ao Site</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="news-detail-section">
+    <div class="container">
+      <article class="news-article">
+        <div id="news-image" class="news-image hidden">
+          <img id="article-image" src="" alt="Imagem da notícia" />
+        </div>
+
+        <h1 id="article-title" class="article-title">Carregando...</h1>
+
+        <div id="article-meta" class="article-meta">
+          <p id="publish-info">Carregando...</p>
+        </div>
+
+        <div id="article-summary" class="article-summary">
+          <p>Carregando...</p>
+        </div>
+
+        <div id="article-content" class="article-content">
+          <p>Carregando...</p>
+        </div>
+
+        <!-- Curtidas -->
+        <div class="like-section">
+          <button id="like-button" class="like-button">
+            <span class="heart-icon">♡</span>
+            <span id="like-count" class="like-count">0</span>
+            <span class="like-text">curtidas</span>
+          </button>
+          <div id="like-status" class="like-status"></div>
+        </div>
+
+        <div class="article-actions">
+          <a href="index.html" class="btn-primary">← Voltar às Notícias</a>
+        </div>
+      </article>
+
+      <section class="other-news-section">
+        <h2 class="section-title">Outras Notícias</h2>
+        <div id="other-news-list" class="other-news-list">
+          <p class="loading-text">Carregando outras notícias...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2025 AllCourt365. Todos os direitos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK: inicializa ANTES do seu script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    console.log("[Firebase] Iniciando...");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAq4L82RupPk6crE3OsAJQlTX_yfBpDy8c",
+      authDomain: "curtidas-allcourt365.firebaseapp.com",
+      projectId: "curtidas-allcourt365",
+      storageBucket: "curtidas-allcourt365.firebasestorage.app",
+      messagingSenderId: "100734321865",
+      appId: "1:100734321865:web:56143243dfa781358c3918",
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // expõe tudo que o noticia.js usa
+      window.firebaseDb = db;
+      window.firebaseDoc = doc;
+      window.firebaseGetDoc = getDoc;
+      window.firebaseSetDoc = setDoc;
+      window.firebaseUpdateDoc = updateDoc;
+      window.firebaseIncrement = increment;
+      window.firebaseOnSnapshot = onSnapshot;
+      window.firebaseCollection = collection;
+      window.firebaseGetDocs = getDocs;
+
+      window.firebaseReady = true;
+      console.log("[Firebase] OK");
+      window.dispatchEvent(new Event("firebaseReady"));
+    } catch (e) {
+      console.error("[Firebase] ERRO:", e);
+      window.firebaseReady = false;
+    }
+  </script>
+
+  <!-- Seu script principal (DEPOIS do Firebase) -->
+  <script type="module" src="noticia.js"></script>
+</body>
+</html>
